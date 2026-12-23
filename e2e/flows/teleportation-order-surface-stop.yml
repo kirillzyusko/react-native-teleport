@@ -1,0 +1,30 @@
+appId: teleport.example
+onFlowComplete:
+  - runFlow:
+      when:
+        platform: Android
+      commands:
+        - runScript:
+            file: ../scripts/set-font-scale.js
+            env:
+              scale: "1.0"
+---
+- launchApp
+- waitForAnimationToEnd
+# Experiment for issue #233: does an existing screen with three portals in one
+# host freeze when its surface stops? No layout loop here.
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - repeat:
+          times: 6
+          commands:
+            - runFlow:
+                file: ../subflows/stop-surface-with-dialogs.yml
+                env:
+                  FONT_SCALE: "1.3"
+            - runFlow:
+                file: ../subflows/stop-surface-with-dialogs.yml
+                env:
+                  FONT_SCALE: "1.0"

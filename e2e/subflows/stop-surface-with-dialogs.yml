@@ -1,0 +1,27 @@
+appId: teleport.example
+---
+# Required env: FONT_SCALE — text size of the system to switch to. It has to
+# differ from the current one.
+- runFlow:
+    file: open-example.yml
+    env:
+      EXAMPLE_CATEGORY: "demo"
+      EXAMPLE_ID: "teleportation_order"
+- tapOn:
+    text: "Open First Dialog"
+- tapOn:
+    text: "Open Second Dialog"
+- tapOn:
+    text: "Open Third Dialog"
+- assertVisible:
+    text: "Third Dialog"
+- runScript:
+    file: ../scripts/set-font-scale.js
+    env:
+      scale: ${FONT_SCALE}
+# The activity is recreated, so the app starts from its home screen. Nothing
+# is rendered there if the JS thread got blocked.
+- extendedWaitUntil:
+    visible:
+      id: "fixture"
+    timeout: 15000
