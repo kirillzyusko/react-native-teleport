@@ -8,6 +8,7 @@
 #include <react/renderer/components/root/RootShadowNode.h>
 #include <react/renderer/components/view/ConcreteViewShadowNode.h>
 #include <react/renderer/graphics/Transform.h>
+#include <react/renderer/telemetry/TransactionTelemetry.h>
 #include <react/renderer/uimanager/consistency/ShadowTreeRevisionProvider.h>
 #include <jsi/jsi.h>
 
@@ -73,6 +74,16 @@ namespace facebook::react {
     Transform getTransform() const override {
       if (!getTraits().check(ShadowNodeTraits::Trait::RootNodeKind)) {
         return ConcreteViewShadowNode::getTransform();
+      }
+
+      // Fabric asks every child for its transform while it lays out a commit.
+      // The committing thread holds the lock of `ShadowTreeRegistry` there,
+      // so reading the tree would take the lock a second time and hang as
+      // soon as a surface starts or stops in between. Only measurements need
+      // the offset of the surface, and Fabric keeps the telemetry of a commit
+      // in a thread local exactly for the time of its layout pass.
+      if (TransactionTelemetry::threadLocalTelemetry() != nullptr) {
+        return Transform{};
       }
 
       // a teleported portal is measured as a root, so it takes the transform
