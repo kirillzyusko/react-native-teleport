@@ -28,9 +28,7 @@ export default function LayoutLoop() {
       <View style={styles.grid}>
         <View style={[styles.cells, { width: 300 + (tick % 2) }]}>{cells}</View>
       </View>
-      <View style={styles.host}>
-        <PortalHost name="layout-loop" />
-      </View>
+      <PortalHost name="layout-loop" style={styles.host} />
     </View>
   );
 }
@@ -53,5 +51,6 @@ const styles = StyleSheet.create({
     top: 10,
     left: 10,
     right: 10,
+    height: 20,
   },
 });
