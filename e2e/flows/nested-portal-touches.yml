@@ -1,0 +1,21 @@
+appId: teleport.example
+---
+- launchApp
+- runFlow:
+    file: ../subflows/open-example.yml
+    env:
+      EXAMPLE_CATEGORY: "fixture"
+      EXAMPLE_ID: "nested_portal_touches"
+
+# An empty Portal nested in teleported content must not hand touches to the
+# other views of the same host (here, the backdrop that closes the sheet).
+- tapOn:
+    id: "nested-portal-touches-open"
+- tapOn:
+    id: "nested-portal-touches-increment"
+- assertVisible:
+    text: "Pressed 1 times"
+- tapOn:
+    id: "nested-portal-touches-backdrop"
+- assertNotVisible:
+    id: "nested-portal-touches-increment"

@@ -156,4 +156,10 @@ export const fixtures: Example[] = [
     info: ScreenNames.LAYOUT_LOOP,
     icons: "🔁",
   },
+  {
+    title: "Nested portal touches",
+    testID: "nested_portal_touches",
+    info: ScreenNames.NESTED_PORTAL_TOUCHES,
+    icons: "🪆",
+  },
 ];

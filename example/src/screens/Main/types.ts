@@ -25,7 +25,8 @@ export type ExampleScreen =
   | ScreenNames.STABLE_HOST_REMOUNT
   | ScreenNames.NESTED_STACK_POP
   | ScreenNames.SCROLLING_SOURCE
-  | ScreenNames.LAYOUT_LOOP;
+  | ScreenNames.LAYOUT_LOOP
+  | ScreenNames.NESTED_PORTAL_TOUCHES;
 
 export type Example = {
   testID: string;
