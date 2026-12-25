@@ -24,7 +24,8 @@ export type ExampleScreen =
   | ScreenNames.TRANSITION_REPARENT
   | ScreenNames.STABLE_HOST_REMOUNT
   | ScreenNames.NESTED_STACK_POP
-  | ScreenNames.SCROLLING_SOURCE;
+  | ScreenNames.SCROLLING_SOURCE
+  | ScreenNames.NESTED_PORTAL_TOUCHES;
 
 export type Example = {
   testID: string;
