@@ -150,4 +150,10 @@ export const fixtures: Example[] = [
     info: ScreenNames.SCROLLING_SOURCE,
     icons: "📜",
   },
+  {
+    title: "Layout loop",
+    testID: "layout_loop",
+    info: ScreenNames.LAYOUT_LOOP,
+    icons: "🔁",
+  },
 ];

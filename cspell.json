@@ -101,7 +101,9 @@
     "jsinspector",
     "jsinspectortracing",
     "moderntracing",
-    "Subviews"
+    "Subviews",
+    "swmansion",
+    "rnscreens"
   ],
   "ignorePaths": [
     "node_modules",

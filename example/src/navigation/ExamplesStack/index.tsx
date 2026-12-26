@@ -14,6 +14,7 @@ import Hook from "../../screens/Hook/Hook";
 import InstagramFeed from "../../screens/Instagram/Feed";
 import InstagramReels from "../../screens/Instagram/Reels";
 import InstantRoot from "../../screens/InstantRoot";
+import LayoutLoop from "../../screens/LayoutLoop";
 import Menu from "../../screens/Menu";
 import Messenger from "../../screens/Messenger";
 import NestedStackPop from "../../screens/NestedStackPop";
@@ -75,6 +76,7 @@ export type ExamplesStackParamList = {
   [ScreenNames.STABLE_HOST_REMOUNT]: undefined;
   [ScreenNames.NESTED_STACK_POP]: undefined;
   [ScreenNames.SCROLLING_SOURCE]: undefined;
+  [ScreenNames.LAYOUT_LOOP]: undefined;
 };
 
 const Stack = createNativeStackNavigator<ExamplesStackParamList>();
@@ -157,6 +159,7 @@ const options = {
   [ScreenNames.STABLE_HOST_REMOUNT]: { headerShown: false },
   [ScreenNames.NESTED_STACK_POP]: { headerShown: false },
   [ScreenNames.SCROLLING_SOURCE]: { title: "Scrolling portal source" },
+  [ScreenNames.LAYOUT_LOOP]: { title: "Layout loop" },
 };
 
 const ExamplesStack = () => (
@@ -310,6 +313,11 @@ const ExamplesStack = () => (
       component={ScrollingSource}
       name={ScreenNames.SCROLLING_SOURCE}
       options={options[ScreenNames.SCROLLING_SOURCE]}
+    />
+    <Stack.Screen
+      component={LayoutLoop}
+      name={ScreenNames.LAYOUT_LOOP}
+      options={options[ScreenNames.LAYOUT_LOOP]}
     />
   </Stack.Navigator>
 );
