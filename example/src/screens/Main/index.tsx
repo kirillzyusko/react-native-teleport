@@ -1,6 +1,5 @@
 import {
   type CompositeNavigationProp,
-  type NavigatorScreenParams,
   useNavigation,
 } from "@react-navigation/native";
 import {
@@ -17,7 +16,6 @@ import ExampleLink from "./components/ExampleLink";
 import { demos, fixtures } from "./constants";
 
 import type { Example, ExampleScreen } from "./types";
-import type { ExamplesStackParamList } from "../../navigation/ExamplesStack";
 import type { RootStackParamList } from "../../navigation/index";
 
 export type MainStackParamList = {
@@ -78,10 +76,7 @@ const Examples = ({ examples }: ExamplesProps) => {
   const navigation = useNavigation<Navigation>();
   const onExamplePress = useCallback(
     (info: ExampleScreen) =>
-      // past 25 screens TypeScript no longer matches `ExampleScreen` against this union
-      navigation.navigate(StackNames.EXAMPLES_STACK, {
-        screen: info,
-      } as NavigatorScreenParams<ExamplesStackParamList>),
+      navigation.navigate(StackNames.EXAMPLES_STACK, info),
     [navigation],
   );
 
