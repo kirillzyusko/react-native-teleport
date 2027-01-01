@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { Portal, PortalHost } from "react-native-teleport";
 
 interface DialogProps {
+  id: string;
   open: boolean;
   onClose: () => void;
   title: string;
@@ -11,7 +12,7 @@ interface DialogProps {
 }
 
 function Dialog(props: DialogProps) {
-  const { open, onClose, title, message, children } = props;
+  const { id, open, onClose, title, message, children } = props;
 
   if (!open) {
     return null;
@@ -29,6 +30,7 @@ function Dialog(props: DialogProps) {
               styles.buttonDestructive,
               pressed && styles.buttonDestructivePressed,
             ]}
+            testID={`close_${id}_dialog`}
             onPress={onClose}
           >
             <Text style={styles.buttonDestructiveText}>Close {title}</Text>
@@ -54,12 +56,14 @@ export default function TeleportationOrder() {
           styles.buttonPrimary,
           pressed && styles.buttonPrimaryPressed,
         ]}
+        testID="open_first_dialog"
         onPress={() => setFirstDialogOpen(true)}
       >
         <Text style={styles.buttonPrimaryText}>Open First Dialog</Text>
       </Pressable>
 
       <Dialog
+        id="first"
         message="This is the first dialog. You can open another dialog from here."
         open={firstDialogOpen}
         title="First Dialog"
@@ -70,6 +74,7 @@ export default function TeleportationOrder() {
             styles.buttonOutline,
             pressed && styles.buttonOutlinePressed,
           ]}
+          testID="open_second_dialog"
           onPress={() => setSecondDialogOpen(true)}
         >
           <Text style={styles.buttonOutlineText}>Open Second Dialog</Text>
@@ -77,6 +82,7 @@ export default function TeleportationOrder() {
       </Dialog>
 
       <Dialog
+        id="second"
         message="This is the second dialog, opened from the first one. Go even deeper?"
         open={secondDialogOpen}
         title="Second Dialog"
@@ -87,6 +93,7 @@ export default function TeleportationOrder() {
             styles.buttonPrimary,
             pressed && styles.buttonPrimaryPressed,
           ]}
+          testID="open_third_dialog"
           onPress={() => setThirdDialogOpen(true)}
         >
           <Text style={styles.buttonPrimaryText}>Open Third Dialog</Text>
@@ -94,6 +101,7 @@ export default function TeleportationOrder() {
       </Dialog>
 
       <Dialog
+        id="third"
         message="You've reached the third level of nested dialogs! 🎉"
         open={thirdDialogOpen}
         title="Third Dialog"
@@ -182,6 +190,7 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 14,
     fontWeight: "500",
+    userSelect: "none",
   },
   overlay: {
     position: "absolute",

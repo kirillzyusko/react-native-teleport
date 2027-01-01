@@ -78,7 +78,7 @@ const Post = ({ post, active }: PostProps) => {
 
   return (
     <View style={{ height: CARD_HEIGHT }}>
-      <TouchableWithoutFeedback onPress={onPress}>
+      <TouchableWithoutFeedback testID={`post-${post.id}`} onPress={onPress}>
         <View ref={videoRef} style={styles.container}>
           <Portal hostName={shouldMove ? destination : undefined}>
             {/* The parent touchable owns presses; native video views must not consume them. */}

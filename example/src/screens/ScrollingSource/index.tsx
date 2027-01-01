@@ -7,6 +7,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Portal, PortalHost } from "react-native-teleport";
 
 type Placement = "local" | "root" | "middle" | "inline" | "scroller";
@@ -41,6 +42,7 @@ const format = (point: Point | null) =>
   point ? `${round(point.x)}, ${round(point.y)}` : "-";
 
 export const ScrollingSource = () => {
+  const { bottom } = useSafeAreaInsets();
   const sourceScroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const hostScroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const button = useRef<ComponentRef<typeof View>>(null);
@@ -186,7 +188,7 @@ export const ScrollingSource = () => {
         <PortalHost name={HOSTS.middle} style={styles.middleHost} />
       )}
       {placement === "scroller" && (
-        <ScrollView ref={hostScroll} style={styles.hostScroller}>
+        <ScrollView ref={hostScroll} style={[styles.hostScroller, { bottom }]}>
           <View style={styles.hostScrollerContent}>
             <PortalHost name={HOSTS.scroller} style={styles.scrollerHost} />
           </View>
@@ -211,6 +213,7 @@ const styles = StyleSheet.create({
   buttonLabel: {
     color: "white",
     textAlign: "center",
+    userSelect: "none",
   },
   chip: {
     backgroundColor: "#eceff1",
@@ -238,7 +241,6 @@ const styles = StyleSheet.create({
   },
   hostScroller: {
     backgroundColor: "#fff8e1",
-    bottom: 0,
     height: 200,
     left: 0,
     position: "absolute",

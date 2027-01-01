@@ -1,6 +1,4 @@
 import { spawnSync } from "node:child_process";
-import { existsSync, readdirSync, statSync } from "node:fs";
-import path from "node:path";
 
 const MAX_BLACK_PERCENT = 90;
 const BLACK_PIXEL_THRESHOLD = 32;
@@ -9,28 +7,6 @@ const DOMINANT_COLOR_DISTANCE = 24;
 const SAMPLE_SIZE = 64;
 const BYTES_PER_PIXEL = 3;
 const FRAME_SIZE = SAMPLE_SIZE * SAMPLE_SIZE * BYTES_PER_PIXEL;
-
-function findRecordings(input) {
-  if (!existsSync(input)) {
-    return [];
-  }
-
-  if (statSync(input).isFile()) {
-    return input.toLowerCase().endsWith(".mp4") ? [input] : [];
-  }
-
-  return readdirSync(input, { withFileTypes: true }).flatMap((entry) => {
-    const entryPath = path.join(input, entry.name);
-
-    if (entry.isDirectory()) {
-      return findRecordings(entryPath);
-    }
-
-    return entry.isFile() && entry.name.toLowerCase().endsWith(".mp4")
-      ? [entryPath]
-      : [];
-  });
-}
 
 function medianChannel(frame, channel) {
   const histogram = new Uint32Array(256);
@@ -182,53 +158,14 @@ function analyzeRecording(recording) {
   return { frameCount: frames.length, mostUniformFrame };
 }
 
-function main() {
-  const args = process.argv.slice(2);
-  const allowEmpty = args.includes("--allow-empty");
-  const inputs = args.filter((argument) => argument !== "--allow-empty");
+const recording = process.argv[2];
 
-  if (inputs.length > 1) {
-    throw new Error("Usage: check-glitches.mjs [path] [--allow-empty]");
-  }
-
-  const input = path.resolve(inputs[0] ?? "e2e/videos");
-  const recordings = findRecordings(input).sort();
-
-  if (recordings.length === 0 && allowEmpty) {
-    console.log(`SKIP: No MP4 recordings found in ${input}`);
-
-    return;
-  }
-  if (recordings.length === 0) {
-    throw new Error(`No MP4 recordings found in ${input}`);
-  }
-
-  let failed = false;
-
-  for (const recording of recordings) {
-    try {
-      const { frameCount, mostUniformFrame } = analyzeRecording(recording);
-
-      console.log(
-        `PASS ${path.relative(process.cwd(), recording)}: ${frameCount} frames, ` +
-          `maximum dominant-color area ${mostUniformFrame.dominantColorPercent.toFixed(1)}%`,
-      );
-    } catch (error) {
-      failed = true;
-      console.error(
-        `FAIL ${path.relative(process.cwd(), recording)}: ${error.message}`,
-      );
-    }
-  }
-
-  if (failed) {
-    process.exitCode = 1;
-  }
+if (!recording) {
+  throw new Error("Usage: check-glitches.mjs <recording>");
 }
 
-try {
-  main();
-} catch (error) {
-  console.error(`FAIL: ${error.message}`);
-  process.exitCode = 1;
-}
+const { frameCount, mostUniformFrame } = analyzeRecording(recording);
+
+console.log(
+  `Checked ${frameCount} frames, maximum dominant-color area ${mostUniformFrame.dominantColorPercent.toFixed(1)}%`,
+);

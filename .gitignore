@@ -91,5 +91,6 @@ nitrogen/
 
 coverage/
 
-# Local E2E screen recordings
+# Local E2E reports, screenshots and recordings
 e2e/videos/
+e2e/.e2e/

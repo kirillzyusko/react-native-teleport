@@ -5,6 +5,7 @@ on:
       - main
     paths:
       - ".github/workflows/ios-e2e-test.yml"
+      - ".nvmrc"
       - "package.json"
       - "yarn.lock"
       - ".yarn/patches/**"
@@ -17,6 +18,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/ios-e2e-test.yml"
+      - ".nvmrc"
       - "package.json"
       - "yarn.lock"
       - ".yarn/patches/**"
@@ -33,6 +35,11 @@ jobs:
   build-ios:
     name: 🏗️ Build E2E ipa
     runs-on: macos-15
+    env:
+      CCACHE_SLOPPINESS: clang_index_store,file_stat_matches,include_file_ctime,include_file_mtime,ivfsoverlay,pch_defines,modules,system_headers,time_macros
+      CCACHE_FILECLONE: "true"
+      CCACHE_DEPEND: "true"
+      CCACHE_INODECACHE: "true"
     defaults:
       run:
         working-directory: example/ios
@@ -57,12 +64,6 @@ jobs:
           max-size: 1.5G
           key: ${{ runner.os }}-ccache-example-ios
           create-symlink: true
-      - name: Setup ccache behavior
-        run: |
-          echo "CCACHE_SLOPPINESS=clang_index_store,file_stat_matches,include_file_ctime,include_file_mtime,ivfsoverlay,pch_defines,modules,system_headers,time_macros" >> $GITHUB_ENV
-          echo "CCACHE_FILECLONE=true" >> $GITHUB_ENV
-          echo "CCACHE_DEPEND=true" >> $GITHUB_ENV
-          echo "CCACHE_INODECACHE=true" >> $GITHUB_ENV
       - name: Setup Ruby (bundle)
         uses: ruby/setup-ruby@v1
         with:
@@ -89,7 +90,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-derived-data
       - name: Install Pods
-        run: export USE_CCACHE=1 && pod install || pod update --repo-update
+        env:
+          USE_CCACHE: "1"
+        run: pod install || pod update --repo-update
       - name: Install xcpretty
         run: gem install xcpretty
       - name: Build App
@@ -112,6 +115,8 @@ jobs:
     name: ⚙️ Automated test cases (iOS-${{ matrix.devices.ios }})
     runs-on: macos-${{ matrix.devices.macos }}
     timeout-minutes: 90
+    env:
+      E2E_TELEMETRY_DISABLED: "1"
     concurrency:
       group: ios-e2e-${{ matrix.devices.ios }}-${{ github.ref }}
       cancel-in-progress: true
@@ -123,6 +128,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Setup
+        uses: ./.github/actions/setup
       - name: Download a single artifact
         uses: actions/download-artifact@v4
         with:
@@ -133,36 +140,18 @@ jobs:
           xcode-version: ${{ env.XCODE_VERSION }}
       - name: Install app on simulator
         run: |
-          UDID=$(xcrun simctl list devices | grep "iPhone 16 Pro (" | grep -oE "[0-9A-F-]{36}" | head -n 1)
-          open -a Simulator --args -CurrentDeviceUDID $UDID
-          xcrun simctl bootstatus "$UDID"
-          osascript -e 'tell application "Simulator" to activate'
+          UDID=$(xcrun simctl list devices available | grep "iPhone 16 Pro (" | grep -oE "[0-9A-F-]{36}" | head -n 1)
+          xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app
-      - name: Install Maestro CLI
-        run: |
-          export MAESTRO_VERSION=2.10.0
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
-      - name: Log Maestro version
-        run: maestro --version
+          echo "E2E_IOS_DEVICE=$UDID" >> "$GITHUB_ENV"
       - name: Ensure FFmpeg is available
         run: command -v ffmpeg >/dev/null || brew install ffmpeg
-      - name: Prepare snapshot engine
-        run: cd e2e && npm install
       - name: Run E2E tests
-        run: |
-          node e2e/snapshot-engine.js &
-          SERVER_PID=$!
-          export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
-          maestro --platform ios test -e DEVICE="iPhone 16 Pro" e2e/flows/* --format html ./e2e/reports/debug --debug-output ./e2e/reports/debug --flatten-debug-output
-          kill $SERVER_PID
-      - name: Check glitches/flickering
-        run: node e2e/scripts/check-glitches.mjs e2e/reports/debug
+        run: yarn e2e run --target ios
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          path: |
-            ./e2e/reports
-            ./e2e/videos
+          path: e2e/.e2e/
+          include-hidden-files: true
           name: e2e-report-ios

@@ -1,5 +1,6 @@
 import { HeaderBackButton } from "@react-navigation/elements";
 import {
+  type NativeStackNavigationOptions,
   type NativeStackNavigationProp,
   createNativeStackNavigator,
 } from "@react-navigation/native-stack";
@@ -83,6 +84,24 @@ export type ExamplesStackParamList = {
 
 const Stack = createNativeStackNavigator<ExamplesStackParamList>();
 
+function withBackButton(title: string) {
+  return ({
+    navigation,
+  }: {
+    navigation: Pick<ExamplesStackNavigation, "goBack">;
+  }): NativeStackNavigationOptions => ({
+    title,
+    headerLeft: ({ label, tintColor }) => (
+      <HeaderBackButton
+        label={label}
+        testID="go_back"
+        tintColor={tintColor}
+        onPress={navigation.goBack}
+      />
+    ),
+  });
+}
+
 const options = {
   [ScreenNames.GESTURE_HANDLER_TOUCHABLE]: {
     title: "GestureHandler Touchable",
@@ -141,9 +160,7 @@ const options = {
   [ScreenNames.TELEPORTATION_ORDER]: {
     title: "Teleportation order",
   },
-  [ScreenNames.RICH_TEXT_EDITOR]: {
-    title: "Rich Text Editor",
-  },
+  [ScreenNames.RICH_TEXT_EDITOR]: withBackButton("Rich Text Editor"),
   [ScreenNames.PERSISTED_PORTAL]: {
     title: "Persisted Portal (above navigator)",
   },
@@ -161,7 +178,7 @@ const options = {
   [ScreenNames.STABLE_HOST_REMOUNT]: { headerShown: false },
   [ScreenNames.NESTED_STACK_POP]: { headerShown: false },
   [ScreenNames.SCROLLING_SOURCE]: { title: "Scrolling portal source" },
-  [ScreenNames.LAYOUT_LOOP]: { title: "Layout loop" },
+  [ScreenNames.LAYOUT_LOOP]: withBackButton("Layout loop"),
   [ScreenNames.NESTED_PORTAL_TOUCHES]: { title: "Nested portal touches" },
 };
 
@@ -260,17 +277,7 @@ const ExamplesStack = () => (
     <Stack.Screen
       component={RichTextEditor}
       name={ScreenNames.RICH_TEXT_EDITOR}
-      options={({ navigation }) => ({
-        ...options[ScreenNames.RICH_TEXT_EDITOR],
-        headerLeft: ({ label, tintColor }) => (
-          <HeaderBackButton
-            label={label}
-            testID="go_back"
-            tintColor={tintColor}
-            onPress={() => navigation.goBack()}
-          />
-        ),
-      })}
+      options={options[ScreenNames.RICH_TEXT_EDITOR]}
     />
     <Stack.Screen
       component={PersistedPortal}

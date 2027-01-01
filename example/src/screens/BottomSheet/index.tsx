@@ -24,11 +24,16 @@ export default function BottomSheet() {
               <Portal hostName="root">
                 <BottomSheetContainer visible={isVisible}>
                   <SafeAreaView edges={["bottom"]} style={styles.bottomSheet}>
-                    <TouchableOpacity onPress={() => setVisible(false)}>
-                      <Text>Close</Text>
+                    <TouchableOpacity
+                      testID="close_bottom_sheet"
+                      onPress={() => setVisible(false)}
+                    >
+                      <Text style={styles.close}>Close</Text>
                     </TouchableOpacity>
                     <Slider />
-                    <Text style={styles.title}>Sheet</Text>
+                    <Text style={styles.title} testID="bottom_sheet_title">
+                      Sheet
+                    </Text>
                   </SafeAreaView>
                 </BottomSheetContainer>
               </Portal>
@@ -63,6 +68,9 @@ const styles = StyleSheet.create({
   bottomSheet: {
     padding: 16,
     backgroundColor: "green",
+  },
+  close: {
+    userSelect: "none",
   },
   title: {
     fontSize: 32,

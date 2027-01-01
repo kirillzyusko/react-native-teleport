@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Platform, StyleSheet, Text, View } from "react-native";
 import { Portal, PortalHost } from "react-native-teleport";
 
 // A lot to lay out: Yoga goes through every cell when the width of their
@@ -12,12 +12,21 @@ const cells = Array.from({ length: 3000 }, (_, index) => (
 export default function LayoutLoop() {
   const [tick, setTick] = useState(0);
 
-  // The screen lays itself out all the time. It is driven by an effect and
-  // not by a timer: Android pauses JS timers together with the activity, and
-  // the layout has to go on while the surface stops.
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- the endless re-render is what this fixture is for
-    setTick((current) => current + 1);
+    const nextLayout = () => setTick((current) => current + 1);
+
+    // Android pauses timers with the activity. Keep laying out the portal
+    // while the surface stops, even when there are no animation frames.
+    if (Platform.OS === "android") {
+      nextLayout();
+
+      return;
+    }
+
+    // Leave time for the back button to run between layout passes.
+    const frame = requestAnimationFrame(nextLayout);
+
+    return () => cancelAnimationFrame(frame);
   }, [tick]);
 
   return (

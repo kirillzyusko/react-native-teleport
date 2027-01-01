@@ -38,6 +38,7 @@
     "!**/.*"
   ],
   "scripts": {
+    "e2e": "yarn workspace react-native-teleport-e2e e2e",
     "example": "yarn workspace react-native-teleport-example",
     "test": "jest --coverage ./src",
     "typecheck": "tsc",
@@ -130,7 +131,8 @@
   },
   "workspaces": [
     "example",
-    "docs"
+    "docs",
+    "e2e"
   ],
   "packageManager": "yarn@3.6.1",
   "jest": {
