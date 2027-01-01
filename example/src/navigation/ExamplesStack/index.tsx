@@ -17,6 +17,7 @@ import InstantRoot from "../../screens/InstantRoot";
 import LayoutLoop from "../../screens/LayoutLoop";
 import Menu from "../../screens/Menu";
 import Messenger from "../../screens/Messenger";
+import NestedPortalTouches from "../../screens/NestedPortalTouches";
 import NestedStackPop from "../../screens/NestedStackPop";
 import Orientation from "../../screens/Orientation";
 import PersistedPortal from "../../screens/PersistedPortal";
@@ -77,6 +78,7 @@ export type ExamplesStackParamList = {
   [ScreenNames.NESTED_STACK_POP]: undefined;
   [ScreenNames.SCROLLING_SOURCE]: undefined;
   [ScreenNames.LAYOUT_LOOP]: undefined;
+  [ScreenNames.NESTED_PORTAL_TOUCHES]: undefined;
 };
 
 const Stack = createNativeStackNavigator<ExamplesStackParamList>();
@@ -160,6 +162,7 @@ const options = {
   [ScreenNames.NESTED_STACK_POP]: { headerShown: false },
   [ScreenNames.SCROLLING_SOURCE]: { title: "Scrolling portal source" },
   [ScreenNames.LAYOUT_LOOP]: { title: "Layout loop" },
+  [ScreenNames.NESTED_PORTAL_TOUCHES]: { title: "Nested portal touches" },
 };
 
 const ExamplesStack = () => (
@@ -318,6 +321,11 @@ const ExamplesStack = () => (
       component={LayoutLoop}
       name={ScreenNames.LAYOUT_LOOP}
       options={options[ScreenNames.LAYOUT_LOOP]}
+    />
+    <Stack.Screen
+      component={NestedPortalTouches}
+      name={ScreenNames.NESTED_PORTAL_TOUCHES}
+      options={options[ScreenNames.NESTED_PORTAL_TOUCHES]}
     />
   </Stack.Navigator>
 );
