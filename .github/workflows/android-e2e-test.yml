@@ -69,7 +69,6 @@ jobs:
   e2e-test:
     name: ⚙️ Automated test cases
     runs-on: ubuntu-latest
-    timeout-minutes: 60
     env:
       WORKING_DIRECTORY: example
     concurrency:
@@ -104,6 +103,8 @@ jobs:
           export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
       - name: Log Maestro version
         run: maestro --version
+      - name: Keep Maestro instrumentation in the foreground
+        run: python3 e2e/scripts/patch-maestro-instrumentation.py "$HOME/.maestro/lib/maestro-client.jar"
       - name: Ensure FFmpeg is available
         run: command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - name: Enable KVM group perms
