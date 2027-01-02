@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, StyleSheet, Text, View } from "react-native";
+import { Button, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Portal, PortalHost, usePortal } from "react-native-teleport";
 
 const HOST_NAME = "repro-host";
@@ -12,7 +12,6 @@ const wait = (ms: number) =>
 
 const styles = StyleSheet.create({
   screen: {
-    flex: 1,
     padding: 16,
     gap: 16,
   },
@@ -27,10 +26,12 @@ const styles = StyleSheet.create({
   },
   label: {
     fontSize: 13,
+    lineHeight: 16,
     color: "#334155",
   },
   stage: {
     fontSize: 16,
+    lineHeight: 18,
     fontWeight: "600",
     color: "#0f172a",
   },
@@ -64,11 +65,13 @@ const styles = StyleSheet.create({
   },
   areaTitle: {
     fontSize: 15,
+    lineHeight: 18,
     fontWeight: "600",
     color: "#0f172a",
   },
   areaSubtitle: {
     fontSize: 12,
+    lineHeight: 15,
     color: "#475569",
   },
   hostContent: {
@@ -82,12 +85,14 @@ const styles = StyleSheet.create({
   },
   teleportedTitle: {
     fontSize: 14,
+    lineHeight: 17,
     fontWeight: "700",
     color: "#ecfeff",
   },
   teleportedBody: {
     marginTop: 4,
     fontSize: 12,
+    lineHeight: 15,
     color: "#ccfbf1",
   },
 });
@@ -170,7 +175,10 @@ export default function RecycleRepro() {
   };
 
   return (
-    <View style={styles.screen}>
+    <ScrollView
+      contentContainerStyle={styles.screen}
+      showsVerticalScrollIndicator={false}
+    >
       <View style={styles.section}>
         <Text style={styles.stage}>iOS Fabric Recycle Repro</Text>
         <Text style={styles.label}>
@@ -255,6 +263,6 @@ export default function RecycleRepro() {
           </View>
         </Portal>
       ) : null}
-    </View>
+    </ScrollView>
   );
 }
