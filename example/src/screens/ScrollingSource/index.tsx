@@ -1,6 +1,8 @@
-import { type ComponentRef, useRef, useState } from "react";
+import { useNavigation } from "@react-navigation/native";
+import { type ComponentRef, useEffect, useRef, useState } from "react";
 import {
   type GestureResponderEvent,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -9,6 +11,9 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Portal, PortalHost } from "react-native-teleport";
+
+import type { RootStackParamList } from "../../navigation";
+import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 
 type Placement = "local" | "root" | "middle" | "inline" | "scroller";
 type Point = { x: number; y: number };
@@ -42,6 +47,7 @@ const format = (point: Point | null) =>
   point ? `${round(point.x)}, ${round(point.y)}` : "-";
 
 export const ScrollingSource = () => {
+  const navigation = useNavigation();
   const { bottom } = useSafeAreaInsets();
   const sourceScroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const hostScroll = useRef<ComponentRef<typeof ScrollView>>(null);
@@ -50,6 +56,17 @@ export const ScrollingSource = () => {
   const [presses, setPresses] = useState(0);
   const [measured, setMeasured] = useState<Point | null>(null);
   const [actual, setActual] = useState<Point | null>(null);
+  const [presented, setPresented] = useState(Platform.OS === "web");
+
+  useEffect(() => {
+    // The parent stack animates the whole examples navigator onto the screen.
+    const stack =
+      navigation.getParent<NativeStackNavigationProp<RootStackParamList>>();
+
+    return stack?.addListener("transitionEnd", ({ data }) => {
+      setPresented(!data.closing);
+    });
+  }, [navigation]);
 
   const isBox = placement !== "local" && placement !== "root";
 
@@ -164,7 +181,7 @@ export const ScrollingSource = () => {
                   styles.button,
                   pressed && styles.pressed,
                 ]}
-                testID={"increment-portal"}
+                testID={presented ? "increment-portal" : undefined}
                 onPress={() => setPresses((value) => value + 1)}
                 onPressIn={onPressIn}
               >

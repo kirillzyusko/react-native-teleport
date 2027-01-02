@@ -14,6 +14,8 @@ test.describe("Scrolling portal source", () => {
     const delta = screen.getByText(/^Delta: -?0(\.\d)?, -?0(\.\d)?$/);
     let presses = 0;
 
+    await increment.waitFor();
+
     async function press() {
       // A stationary tap misses Pressability's bounds check. Moving left
       // also avoids starting the iOS back gesture.
