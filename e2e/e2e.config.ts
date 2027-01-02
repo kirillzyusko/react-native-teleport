@@ -9,7 +9,7 @@ const app = { bundleId: "teleport.example" };
 export default {
   targets: [
     {
-      name: "ios",
+      name: process.env.E2E_IOS_TARGET ?? "ios",
       engine: mobile({
         platform: "ios",
         device: process.env.E2E_IOS_DEVICE ?? "iPhone 16 Pro",

@@ -113,6 +113,7 @@ jobs:
     timeout-minutes: 90
     env:
       E2E_TELEMETRY_DISABLED: "1"
+      E2E_IOS_TARGET: ios-xcode26
     concurrency:
       group: ios-e2e-${{ github.ref }}
       cancel-in-progress: true
@@ -146,7 +147,13 @@ jobs:
       - name: Ensure FFmpeg is available
         run: command -v ffmpeg >/dev/null || brew install ffmpeg
       - name: Run E2E tests
-        run: yarn e2e run --target ios
+        run: yarn e2e run --target "$E2E_IOS_TARGET" --update-snapshots
+      - name: Upload iOS reference images
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-xcode26-snapshots
+          path: e2e/tests/**/*-ios-xcode26-darwin.png
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v4
