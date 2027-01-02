@@ -100,16 +100,16 @@ Our pre-commit hooks verify that the linter and tests pass when committing.
 
 ### End-to-end tests
 
-Install FFmpeg for the Reels frame check. For mobile tests, install the Release build of the example app on an iPhone 16 Pro simulator (iOS 18.5) or a Pixel 2 emulator (Android API 31, Google APIs, 1080 × 1920).
+Install FFmpeg for the Reels frame check. For mobile tests, install the Release build of the example app on an iPhone 17 Pro simulator (iOS 26.5) or a Pixel 2 emulator (Android API 31, Google APIs, 1080 × 1920).
 
 ```sh
 yarn e2e run --target ios
 yarn e2e run --target android
 ```
 
-Set `E2E_IOS_DEVICE` to a simulator UDID or `ANDROID_SERIAL` to an emulator serial to select a specific device. The Android test changes the system font scale during the layout loop and restores it afterwards.
+If you have more than one iPhone 17 Pro simulator, set `E2E_IOS_DEVICE` to the UDID of the iOS 26.5 device. Use `ANDROID_SERIAL` to select an emulator. The Android test changes the system font scale during the layout loop and restores it afterwards.
 
-The iOS build uses Xcode 27.0. GitHub Actions runs an iPhone 16 Pro on iOS 18.5 with Xcode 26.3 on macOS 15, where that runtime is preinstalled. The simulator draws the status bar differently and captures landscape screens in portrait coordinates. To use the CI references with the same setup locally, run `E2E_IOS_TARGET=ios-xcode26 yarn e2e run --target ios-xcode26`.
+The iOS build uses Xcode 27.0. Local runs and GitHub Actions share the iOS 26.5 references. The `macos-26` runner uses Xcode 26.6 to drive the preinstalled simulator.
 
 On the web, build the example once and run the tests in a visible Chromium window. The runner installs Chromium on first use and manages the local server. CI also uses `--headed` so both runs use the same browser and reference images.
 

@@ -9,7 +9,7 @@ const viewports = {
   "landscape-left": { width: 1024, height: 625 },
 };
 
-// The iOS home indicator can fade over 11 × 491 pixels of an 874 × 1900 capture.
+// The iOS home indicator can fade while the landscape screenshot is taken.
 const landscapeDiffRatio = 0.0033;
 
 test.describe("Orientation", () => {

@@ -29,7 +29,7 @@ on:
       - "src/**"
       - "common/**"
 env:
-  IOS_VERSION: "18.5"
+  IOS_VERSION: "26.5"
 
 jobs:
   build-ios:
@@ -107,14 +107,12 @@ jobs:
           path: example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app/**
 
   e2e-test:
-    name: ⚙️ Automated test cases (iOS 18.5)
-    # This image includes the iOS 18.5 runtime for the iPhone 16 Pro.
-    runs-on: macos-15
+    name: ⚙️ Automated test cases (iOS 26.5)
+    runs-on: macos-26
     timeout-minutes: 90
     env:
-      XCODE_VERSION: "26.3"
+      XCODE_VERSION: "26.6"
       E2E_TELEMETRY_DISABLED: "1"
-      E2E_IOS_TARGET: ios-xcode26
     concurrency:
       group: ios-e2e-${{ github.ref }}
       cancel-in-progress: true
@@ -146,14 +144,14 @@ jobs:
         run: xcrun simctl list devices available
       - name: Install app on simulator
         run: |
-          UDID=$(xcrun simctl list devices available "iOS $IOS_VERSION" | grep "iPhone 16 Pro (" | grep -oE "[0-9A-F-]{36}" | head -n 1)
+          UDID=$(xcrun simctl list devices available "iOS $IOS_VERSION" | grep "iPhone 17 Pro (" | grep -oE "[0-9A-F-]{36}" | head -n 1)
           xcrun simctl bootstatus "$UDID" -b
           xcrun simctl install "$UDID" example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app
           echo "E2E_IOS_DEVICE=$UDID" >> "$GITHUB_ENV"
       - name: Ensure FFmpeg is available
         run: command -v ffmpeg >/dev/null || brew install ffmpeg
       - name: Run E2E tests
-        run: yarn e2e run --target "$E2E_IOS_TARGET"
+        run: yarn e2e run --target ios
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v4
