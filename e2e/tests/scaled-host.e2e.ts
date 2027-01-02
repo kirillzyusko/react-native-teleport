@@ -1,6 +1,6 @@
 import { expect, test } from "e2e";
 
-import { openExample } from "./support/examples";
+import { openExample } from "./support/open-example";
 
 test.describe("Scaled host", () => {
   test("keeps the reaction bar at its layout width while scaling", async ({

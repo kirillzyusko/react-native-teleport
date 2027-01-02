@@ -1,6 +1,6 @@
 import { expect, test } from "e2e";
 
-import { openExample } from "./support/examples";
+import { openExample } from "./support/open-example";
 
 test.describe("Touchable", () => {
   for (const id of ["gesture_handler_touchable", "react_native_touchable"]) {

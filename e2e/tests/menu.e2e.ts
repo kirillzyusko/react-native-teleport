@@ -1,6 +1,6 @@
 import { expect, test } from "e2e";
 
-import { openExample } from "./support/examples";
+import { openExample } from "./support/open-example";
 
 test.describe("Menu", () => {
   test("selects a country on every reopen", async ({ app, screen }) => {

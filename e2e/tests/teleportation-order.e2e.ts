@@ -1,6 +1,7 @@
 import { expect, test } from "e2e";
 
-import { openExample, swipeWithin } from "./support/examples";
+import { openExample } from "./support/open-example";
+import { swipeWithin } from "./support/swipe-within";
 
 test.describe("Teleported dialogs", () => {
   test.beforeEach(async ({ app, screen }) => {

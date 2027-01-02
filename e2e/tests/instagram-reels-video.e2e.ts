@@ -2,8 +2,8 @@ import { execFileSync } from "node:child_process";
 
 import { expect } from "e2e";
 
-import { openExample } from "./support/examples";
 import { test } from "./support/fixtures";
+import { openExample } from "./support/open-example";
 
 test.describe("Instagram Reels", () => {
   test("returns to the feed without a blank video frame", async ({

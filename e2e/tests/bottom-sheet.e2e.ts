@@ -1,6 +1,7 @@
 import { expect, test } from "e2e";
 
-import { openExample, swipeWithin } from "./support/examples";
+import { openExample } from "./support/open-example";
+import { swipeWithin } from "./support/swipe-within";
 
 test.describe("Bottom sheet", () => {
   test("closes on a tap and on a press with movement after reopening", async ({

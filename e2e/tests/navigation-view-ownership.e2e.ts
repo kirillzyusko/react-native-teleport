@@ -1,7 +1,7 @@
 import { expect } from "e2e";
 
-import { openExample } from "./support/examples";
 import { test } from "./support/fixtures";
+import { openExample } from "./support/open-example";
 
 test.describe("Navigation view ownership", () => {
   test("returns to the examples list with the editor teleported", async ({

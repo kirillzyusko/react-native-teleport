@@ -1,6 +1,7 @@
 import { expect, test } from "e2e";
 
-import { openExample, swipeWithin } from "./support/examples";
+import { openExample } from "./support/open-example";
+import { swipeWithin } from "./support/swipe-within";
 
 test.describe("Scrolling portal source", () => {
   test("keeps presses and measurements aligned across host placements", async ({
