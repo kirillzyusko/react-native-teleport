@@ -49,12 +49,11 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
+      - name: List installed Xcode versions
+        run: ls -d /Applications/Xcode*.app
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
-
-      - name: List installed Xcode versions
-        run: ls -d /Applications/Xcode*.app
       - name: Get Xcode version
         run: xcodebuild -version
 
@@ -128,6 +127,8 @@ jobs:
         with:
           name: ios-e2e-ipa
           path: example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app/
+      - name: List installed Xcode versions
+        run: ls -d /Applications/Xcode*.app
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: ${{ env.XCODE_VERSION }}

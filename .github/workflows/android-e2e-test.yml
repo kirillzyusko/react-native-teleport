@@ -130,7 +130,7 @@ jobs:
           arch: x86_64
           script: |
             adb -s "$ANDROID_SERIAL" install -r -d -t example/android/app/build/outputs/apk/release/app-release.apk
-            yarn e2e run --target android
+            yarn e2e run --target android || { adb -s "$ANDROID_SERIAL" logcat -b crash -d; exit 1; }
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v4
