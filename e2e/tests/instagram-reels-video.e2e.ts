@@ -17,19 +17,21 @@ test.describe("Instagram Reels", () => {
 
     await feed.waitFor();
 
-    // The title can appear before Chromium has decoded the first frame.
+    // The title and playback clock can advance before the first frame is painted.
     if (browser) {
-      await expect
-        .poll(() =>
-          browser.evaluate(() => {
-            const video = document.querySelector("video");
+      await browser.evaluate(() => {
+        const video = document.querySelector<HTMLVideoElement>(
+          '[data-testid="post-1"] video',
+        );
 
-            return Boolean(
-              video && video.readyState >= 2 && video.currentTime > 0,
-            );
-          }),
-        )
-        .toBe(true);
+        if (!video) {
+          throw new Error("The first post has no video");
+        }
+
+        return new Promise<number>((resolve) => {
+          video.requestVideoFrameCallback(() => requestAnimationFrame(resolve));
+        });
+      });
     }
 
     await app.startRecording({ name: "instagram-reels" });
