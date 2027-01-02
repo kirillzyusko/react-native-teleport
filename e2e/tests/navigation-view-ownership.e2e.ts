@@ -1,17 +1,28 @@
-import { expect, test } from "e2e";
+import { expect } from "e2e";
 
 import { openExample } from "./support/examples";
+import { test } from "./support/fixtures";
 
 test.describe("Navigation view ownership", () => {
   test("returns to the examples list with the editor teleported", async ({
     app,
+    device,
     screen,
   }) => {
     await openExample(app, screen, "demo", "rich_text_editor");
-    await screen.getByTestId("rich_text_editor_preloaded").tap();
-    await screen.getByText("Pre-loaded Editor").waitFor();
-    await screen.getByTestId("go_back").tap();
+    const editor = screen.getByText("Pre-loaded Editor");
 
+    await screen.getByTestId("rich_text_editor_preloaded").tap();
+    await editor.waitFor();
+
+    // Let the native stack finish dismissing the host before checking the list.
+    if (device) {
+      await device.back();
+    } else {
+      await screen.getByTestId("go_back").tap();
+    }
+
+    await expect(editor).toBeHidden();
     await expect(screen.getByTestId("rich_text_editor")).toBeVisible();
   });
 

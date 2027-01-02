@@ -9,6 +9,9 @@ const viewports = {
   "landscape-left": { width: 1024, height: 625 },
 };
 
+// The iOS home indicator can fade over 11 × 491 pixels of an 874 × 1900 capture.
+const landscapeDiffRatio = 0.0033;
+
 test.describe("Orientation", () => {
   test.beforeEach(async ({ browser }) => {
     await browser?.setViewport(viewports.portrait);
@@ -69,6 +72,7 @@ test.describe("Orientation", () => {
         orientation === "portrait"
           ? "OrientationPortraitFullscreen"
           : "OrientationLandscapeFullscreen",
+        orientation === "landscape-left" ? landscapeDiffRatio : undefined,
       );
     }
 
@@ -78,12 +82,12 @@ test.describe("Orientation", () => {
 
     // Rotate before going fullscreen.
     await rotate("landscape-left");
-    await expectScreenshot(screen, "OrientationLandscape");
+    await expectScreenshot(screen, "OrientationLandscape", landscapeDiffRatio);
     await player.tap();
     await expectFullscreen("landscape-left");
     await player.tap();
     await player.waitFor();
-    await expectScreenshot(screen, "OrientationLandscape");
+    await expectScreenshot(screen, "OrientationLandscape", landscapeDiffRatio);
 
     // Rotate repeatedly while the player is teleported.
     await rotate("portrait");
