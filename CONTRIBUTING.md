@@ -109,7 +109,7 @@ yarn e2e run --target android
 
 If you have more than one iPhone 17 Pro simulator, set `E2E_IOS_DEVICE` to the UDID of the iOS 26.5 device. Use `ANDROID_SERIAL` to select an emulator. The Android test changes the system font scale during the layout loop and restores it afterwards.
 
-The iOS build uses Xcode 27.0. Local runs and GitHub Actions share the iOS 26.5 references. The `macos-26` runner uses Xcode 26.6 to drive the preinstalled simulator.
+The iOS build and simulator tests use Xcode 27.0. Local runs and GitHub Actions share the iOS 26.5 references.
 
 On the web, build the example once and run the tests in a visible Chromium window. The runner installs Chromium on first use and manages the local server. CI also uses `--headed` so both runs use the same browser and reference images.
 
