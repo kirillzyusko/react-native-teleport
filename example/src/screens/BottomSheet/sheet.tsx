@@ -18,7 +18,7 @@ export function BottomSheetContainer({
   visible,
   children,
 }: BottomSheetContainerProps) {
-  const [shown, setShown] = useState(visible);
+  const [opened, setOpened] = useState(false);
   const progress = useSharedValue(0);
   const height = useSharedValue(9999);
 
@@ -27,10 +27,6 @@ export function BottomSheetContainer({
   };
 
   useEffect(() => {
-    if (visible) {
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- show the sheet before the opening animation starts
-      setShown(true);
-    }
     progress.set(
       withSpring(
         visible ? 1 : 0,
@@ -39,22 +35,18 @@ export function BottomSheetContainer({
           stiffness: 1000,
           damping: 500,
         },
-        () => {
-          runOnJS(setShown)(visible);
+        (finished) => {
+          if (finished) {
+            runOnJS(setOpened)(visible);
+          }
         },
       ),
     );
   }, [visible, progress]);
 
-  const style = useAnimatedStyle(
-    () => ({
-      transform: [
-        { translateY: height.value },
-        { translateY: shown ? -(progress.value * height.value) : 0 },
-      ],
-    }),
-    [shown],
-  );
+  const style = useAnimatedStyle(() => ({
+    transform: [{ translateY: height.value * (1 - progress.value) }],
+  }));
 
   const scrimStyle = useAnimatedStyle(() => {
     return {
@@ -66,7 +58,10 @@ export function BottomSheetContainer({
   return (
     <>
       {visible && <Reanimated.View style={[styles.scrim, scrimStyle]} />}
-      <Reanimated.View style={[styles.container, style]}>
+      <Reanimated.View
+        style={[styles.container, style]}
+        testID={opened ? "bottom_sheet_ready" : undefined}
+      >
         <View onLayout={onLayout}>{children}</View>
       </Reanimated.View>
     </>

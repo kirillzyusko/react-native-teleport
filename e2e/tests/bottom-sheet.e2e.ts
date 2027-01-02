@@ -9,6 +9,7 @@ test.describe("Bottom sheet", () => {
   }) => {
     await openExample(app, screen, "demo", "bottom_sheet");
     const open = screen.getByTestId("open_bottom_sheet");
+    const ready = screen.getByTestId("bottom_sheet_ready");
     const sheet = screen.getByTestId("bottom_sheet_title");
     const close = screen.getByTestId("close_bottom_sheet");
 
@@ -16,17 +17,22 @@ test.describe("Bottom sheet", () => {
     await expect(sheet).not.toBeInViewport();
     await expect(close).not.toBeInViewport();
     await open.tap();
+    await ready.waitFor();
     await expect(sheet).toBeInViewport();
     await expect(close).toBeInViewport();
     await close.tap();
+    await expect(ready).not.toBeAttached();
     await expect(sheet).not.toBeInViewport();
     await expect(close).not.toBeInViewport();
 
     await open.tap();
+    // Close moves while the sheet enters the viewport. Measure it after the spring.
+    await ready.waitFor();
     await expect(sheet).toBeInViewport();
     await expect(close).toBeInViewport();
     await swipeWithin(screen, close, "right");
 
+    await expect(ready).not.toBeAttached();
     await expect(sheet).not.toBeInViewport();
     await expect(close).not.toBeInViewport();
   });
