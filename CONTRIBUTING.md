@@ -109,6 +109,8 @@ yarn e2e run --target android
 
 Set `E2E_IOS_DEVICE` to a simulator UDID or `ANDROID_SERIAL` to an emulator serial to select a specific device. The Android test changes the system font scale during the layout loop and restores it afterwards.
 
+The iOS build uses Xcode 27.0. GitHub Actions runs an iPhone 16 Pro on iOS 18.5 with Xcode 26.3 on macOS 15, where that runtime is preinstalled. The simulator draws the status bar differently and captures landscape screens in portrait coordinates. To use the CI references with the same setup locally, run `E2E_IOS_TARGET=ios-xcode26 yarn e2e run --target ios-xcode26`.
+
 On the web, build the example once and run the tests in a visible Chromium window. The runner installs Chromium on first use and manages the local server. CI also uses `--headed` so both runs use the same browser and reference images.
 
 ```sh

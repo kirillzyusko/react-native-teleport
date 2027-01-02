@@ -147,13 +147,7 @@ jobs:
       - name: Ensure FFmpeg is available
         run: command -v ffmpeg >/dev/null || brew install ffmpeg
       - name: Run E2E tests
-        run: yarn e2e run --target "$E2E_IOS_TARGET" --update-snapshots
-      - name: Upload iOS reference images
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: ios-xcode26-snapshots
-          path: e2e/tests/**/*-ios-xcode26-darwin.png
+        run: yarn e2e run --target "$E2E_IOS_TARGET"
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v4
