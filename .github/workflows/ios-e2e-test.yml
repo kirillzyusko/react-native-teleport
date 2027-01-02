@@ -138,7 +138,7 @@ jobs:
         run: |
           if ! xcrun simctl list runtimes available | grep -F "iOS $IOS_VERSION ("; then
             xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION" -exportPath "$RUNNER_TEMP"
-            xcodebuild -importPlatform "$RUNNER_TEMP"/iphonesimulator_*.exportedBundle
+            sudo xcodebuild -importPlatform "$RUNNER_TEMP"/iphonesimulator_*.exportedBundle
           fi
       - name: Cache XCTest runner
         uses: actions/cache@v5
