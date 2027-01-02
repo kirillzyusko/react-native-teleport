@@ -140,9 +140,20 @@ jobs:
         run: xcodebuild -version
       - name: Prepare simulator
         run: |
+          runtime="com.apple.CoreSimulator.SimRuntime.iOS-${IOS_VERSION//./-}"
+          # https://github.com/actions/runner-images/pull/15580
+          # Refresh the runtime only if CoreSimulator fell back to a disk image.
+          fallback=$(xcrun simctl runtime list -j | jq -r --arg runtime "$runtime" '
+            .[] | select(.runtimeIdentifier == $runtime and (.kind | contains("Cryptex"))
+              and (.mountPath | startswith("/Library/Developer/CoreSimulator/Volumes/"))) | .identifier')
+          if [ -n "$fallback" ]; then
+            sudo env DEVELOPER_DIR=/Applications/Xcode_27.3.app/Contents/Developer xcodebuild -runFirstLaunch
+            xcrun simctl runtime delete "$fallback"
+            xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION"
+          fi
           xcrun simctl list runtimes available
           if ! xcrun simctl list devices "iOS $IOS_VERSION" available | grep -F "$IOS_DEVICE ("; then
-            xcrun simctl create "$IOS_DEVICE" "$IOS_DEVICE" "com.apple.CoreSimulator.SimRuntime.iOS-${IOS_VERSION//./-}"
+            xcrun simctl create "$IOS_DEVICE" "$IOS_DEVICE" "$runtime"
           fi
       - name: Ensure Coreutils is available
         run: command -v gtimeout >/dev/null || brew install coreutils
