@@ -32,7 +32,8 @@ on:
       - "common/**"
 env:
   XCODE_VERSION: "27.0"
-  IOS_VERSION: "18.5"
+  IOS_VERSION: "27.0"
+  IOS_DEVICE: iPhone 17 Pro Max
 
 jobs:
   build-ios:
@@ -109,7 +110,7 @@ jobs:
           path: example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app/**
 
   e2e-test:
-    name: ⚙️ Automated test cases (iOS 18.5)
+    name: ⚙️ Automated test cases (iOS 27.0)
     runs-on: xcode-27
     timeout-minutes: 90
     env:
@@ -136,13 +137,12 @@ jobs:
           xcode-version: ${{ env.XCODE_VERSION }}
       - name: Get Xcode version
         run: xcodebuild -version
-      - name: Install iOS simulator runtime
+      - name: Prepare simulator
         run: |
-          xcodes version
-          if ! xcrun simctl list runtimes available | grep -F "iOS $IOS_VERSION ("; then
-            sudo "$(command -v xcodes)" runtimes install "iOS $IOS_VERSION" --directory "$RUNNER_TEMP"
+          xcrun simctl list runtimes available
+          if ! xcrun simctl list devices "iOS $IOS_VERSION" available | grep -F "$IOS_DEVICE ("; then
+            xcrun simctl create "$IOS_DEVICE" "$IOS_DEVICE" "com.apple.CoreSimulator.SimRuntime.iOS-${IOS_VERSION//./-}"
           fi
-          xcrun simctl runtime list
       - name: Ensure Coreutils is available
         run: command -v gtimeout >/dev/null || brew install coreutils
       - name: Cache XCTest runner
@@ -154,7 +154,7 @@ jobs:
         id: boot
         uses: ./.github/actions/boot-simulator
         with:
-          simulator-name: iPhone 16 Pro
+          simulator-name: ${{ env.IOS_DEVICE }}
           simulator-version: ${{ env.IOS_VERSION }}
       - name: Install app on simulator
         run: xcrun simctl install "${{ steps.boot.outputs.simulator-id }}" example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app
@@ -164,11 +164,6 @@ jobs:
         env:
           E2E_IOS_DEVICE: ${{ steps.boot.outputs.simulator-id }}
         run: yarn e2e run --target ios
-      - name: Log simulator runtime failures
-        if: failure()
-        run: |
-          xcrun simctl runtime list
-          log show --last 10m --style compact --predicate 'process == "simdiskimaged" OR process == "cryptexd"' | tail -100
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v4
