@@ -139,7 +139,10 @@ jobs:
           if ! xcrun simctl list runtimes available | grep -F "iOS $IOS_VERSION ("; then
             xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION" -exportPath "$RUNNER_TEMP"
             sudo xcodebuild -importPlatform "$RUNNER_TEMP"/iphonesimulator_*.exportedBundle
+            # Reload registrations before booting, as in actions/runner-images#15416.
+            sudo launchctl kickstart -k system/com.apple.CoreSimulator.simdiskimaged
           fi
+          xcrun simctl runtime list
       - name: Cache XCTest runner
         uses: actions/cache@v5
         with:
@@ -158,6 +161,11 @@ jobs:
         run: command -v ffmpeg >/dev/null || brew install ffmpeg
       - name: Run E2E tests
         run: yarn e2e run --target ios
+      - name: Log simulator runtime failures
+        if: failure()
+        run: |
+          xcrun simctl runtime list
+          log show --last 10m --style compact --predicate 'process == "simdiskimaged" OR process == "cryptexd"' | tail -100
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v4
