@@ -12,7 +12,7 @@ export default {
       name: "ios",
       engine: mobile({
         platform: "ios",
-        device: process.env.E2E_IOS_DEVICE ?? "iPhone 17 Pro",
+        device: process.env.E2E_IOS_DEVICE ?? "iPhone 16 Pro",
         videoTouches: false,
       }),
       app,

@@ -5,6 +5,7 @@ on:
       - main
     paths:
       - ".github/workflows/ios-e2e-test.yml"
+      - ".github/actions/boot-simulator/**"
       - ".nvmrc"
       - "package.json"
       - "yarn.lock"
@@ -18,6 +19,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/ios-e2e-test.yml"
+      - ".github/actions/boot-simulator/**"
       - ".nvmrc"
       - "package.json"
       - "yarn.lock"
@@ -30,7 +32,7 @@ on:
       - "common/**"
 env:
   XCODE_VERSION: "27.0"
-  IOS_VERSION: "26.5"
+  IOS_VERSION: "18.5"
 
 jobs:
   build-ios:
@@ -107,7 +109,7 @@ jobs:
           path: example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app/**
 
   e2e-test:
-    name: ⚙️ Automated test cases (iOS 26.5)
+    name: ⚙️ Automated test cases (iOS 18.5)
     runs-on: xcode-27
     timeout-minutes: 90
     env:
@@ -136,30 +138,31 @@ jobs:
         run: xcodebuild -version
       - name: Install iOS simulator runtime
         run: |
+          xcodes version
           if ! xcrun simctl list runtimes available | grep -F "iOS $IOS_VERSION ("; then
-            xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION" -exportPath "$RUNNER_TEMP"
-            sudo xcodebuild -importPlatform "$RUNNER_TEMP"/iphonesimulator_*.exportedBundle
-            # Reload registrations before booting, as in actions/runner-images#15416.
-            sudo launchctl kickstart -k system/com.apple.CoreSimulator.simdiskimaged
+            sudo "$(command -v xcodes)" runtimes install "iOS $IOS_VERSION" --directory "$RUNNER_TEMP"
           fi
           xcrun simctl runtime list
+      - name: Ensure Coreutils is available
+        run: command -v gtimeout >/dev/null || brew install coreutils
       - name: Cache XCTest runner
         uses: actions/cache@v5
         with:
           path: ~/.agent-device/apple-runner/derived
           key: ${{ runner.os }}-${{ runner.arch }}-agent-device-${{ env.XCODE_VERSION }}-${{ hashFiles('e2e/node_modules/agent-device/**') }}
-      - name: List available simulators
-        run: xcrun simctl list devices available
+      - name: Boot simulator
+        id: boot
+        uses: ./.github/actions/boot-simulator
+        with:
+          simulator-name: iPhone 16 Pro
+          simulator-version: ${{ env.IOS_VERSION }}
       - name: Install app on simulator
-        timeout-minutes: 8
-        run: |
-          UDID=$(xcrun simctl list devices available "iOS $IOS_VERSION" | grep "iPhone 17 Pro (" | grep -oE "[0-9A-F-]{36}" | head -n 1)
-          xcrun simctl bootstatus "$UDID" -b
-          xcrun simctl install "$UDID" example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app
-          echo "E2E_IOS_DEVICE=$UDID" >> "$GITHUB_ENV"
+        run: xcrun simctl install "${{ steps.boot.outputs.simulator-id }}" example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app
       - name: Ensure FFmpeg is available
         run: command -v ffmpeg >/dev/null || brew install ffmpeg
       - name: Run E2E tests
+        env:
+          E2E_IOS_DEVICE: ${{ steps.boot.outputs.simulator-id }}
         run: yarn e2e run --target ios
       - name: Log simulator runtime failures
         if: failure()
