@@ -137,9 +137,8 @@ jobs:
       - name: Install iOS simulator runtime
         run: |
           if ! xcrun simctl list runtimes available | grep -F "iOS $IOS_VERSION ("; then
-            # Register the disk image directly to keep the runtime mounted during the tests.
             xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION" -exportPath "$RUNNER_TEMP"
-            xcrun simctl runtime add "$RUNNER_TEMP"/*.dmg
+            xcodebuild -importPlatform "$RUNNER_TEMP"/iphonesimulator_*.exportedBundle
           fi
       - name: Cache XCTest runner
         uses: actions/cache@v5
