@@ -1,41 +1,24 @@
 import { execFileSync } from "node:child_process";
 
-import { expect } from "e2e";
+import { expect, test } from "e2e";
 
 import { openExample } from "./support/examples";
-import { test } from "./support/fixtures";
 
 test.describe("Instagram Reels", () => {
   test("returns to the feed without a blank video frame", async ({
     app,
-    browser,
     screen,
   }) => {
     await openExample(app, screen, "demo", "reels");
     const feed = screen.getByText("Magic forest");
+    const post = screen.getByTestId("post-1");
     const reels = screen.getByText("Reels");
 
     await feed.waitFor();
-
-    // The title and playback clock can advance before the first frame is painted.
-    if (browser) {
-      await browser.evaluate(() => {
-        const video = document.querySelector<HTMLVideoElement>(
-          '[data-testid="post-1"] video',
-        );
-
-        if (!video) {
-          throw new Error("The first post has no video");
-        }
-
-        return new Promise<number>((resolve) => {
-          video.requestVideoFrameCallback(() => requestAnimationFrame(resolve));
-        });
-      });
-    }
-
+    // The video post exposes its test ID once playback has advanced.
+    await post.waitFor();
     await app.startRecording({ name: "instagram-reels" });
-    await screen.getByTestId("post-1").tap();
+    await post.tap();
     await expect(reels).toBeVisible({ timeout: 10000 });
     // The title appears while the video is still moving through the overlay.
     await screen.getByTestId("reels_ready").waitFor();

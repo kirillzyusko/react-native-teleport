@@ -1,5 +1,5 @@
 import { useNavigation } from "@react-navigation/native";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import {
   Image,
   StyleSheet,
@@ -11,7 +11,7 @@ import Reanimated, {
   useAnimatedStyle,
 } from "react-native-reanimated";
 import { Portal } from "react-native-teleport";
-import Video, { ViewType } from "react-native-video";
+import Video, { type OnProgressData, ViewType } from "react-native-video";
 
 import { ScreenNames } from "../../constants/screenNames";
 
@@ -36,6 +36,7 @@ type PostProps = {
 
 const Post = ({ post, active }: PostProps) => {
   const videoRef = useRef<ComponentRef<typeof View>>(null);
+  const [hasPlayed, setHasPlayed] = useState(false);
   // transition
   const shouldMove = useTransition((state) => state.id === post.id);
   const setId = useTransition((state) => state.setId);
@@ -47,6 +48,12 @@ const Post = ({ post, active }: PostProps) => {
   const y = useTransition((state) => (shouldMove ? state.y : 0));
   // other
   const navigation = useNavigation<ExamplesStackNavigation>();
+
+  const onProgress = ({ currentTime }: OnProgressData) => {
+    if (currentTime > 0) {
+      setHasPlayed(true);
+    }
+  };
 
   const onPress = () => {
     if (post.photo) {
@@ -78,7 +85,10 @@ const Post = ({ post, active }: PostProps) => {
 
   return (
     <View style={{ height: CARD_HEIGHT }}>
-      <TouchableWithoutFeedback testID={`post-${post.id}`} onPress={onPress}>
+      <TouchableWithoutFeedback
+        testID={post.video && !hasPlayed ? undefined : `post-${post.id}`}
+        onPress={onPress}
+      >
         <View ref={videoRef} style={styles.container}>
           <Portal hostName={shouldMove ? destination : undefined}>
             {/* The parent touchable owns presses; native video views must not consume them. */}
@@ -95,6 +105,7 @@ const Post = ({ post, active }: PostProps) => {
                   source={{ uri: post.video }}
                   style={[styles.video, { top: shouldMove ? y : 0 }]}
                   viewType={ViewType.TEXTURE}
+                  onProgress={hasPlayed ? undefined : onProgress}
                 />
               )}
               {post.photo && (
