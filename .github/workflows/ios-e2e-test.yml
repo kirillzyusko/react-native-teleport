@@ -108,7 +108,8 @@ jobs:
 
   e2e-test:
     name: ⚙️ Automated test cases (iOS 18.5)
-    runs-on: xcode-27
+    # This image includes the iOS 18.5 runtime for the iPhone 16 Pro.
+    runs-on: macos-15
     timeout-minutes: 90
     env:
       E2E_TELEMETRY_DISABLED: "1"
@@ -131,11 +132,9 @@ jobs:
         run: ls -d /Applications/Xcode*.app
       - uses: maxim-lobanov/setup-xcode@v1
         with:
-          xcode-version: ${{ env.XCODE_VERSION }}
+          xcode-version: "26.3"
       - name: Get Xcode version
         run: xcodebuild -version
-      - name: Install iOS simulator runtime
-        run: xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION"
       - name: List available simulators
         run: xcrun simctl list devices available
       - name: Install app on simulator
