@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Button, StyleSheet, Text, View } from "react-native";
 
-import { useSetHostName } from "./HostProvider";
 import { PARKED_HOST, SLOT_HOST } from "./hostName";
+import { useSetHostName } from "./HostProvider";
 
 import type { StableHostRemountParamList } from "./navigation";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
