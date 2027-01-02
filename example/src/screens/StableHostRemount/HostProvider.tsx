@@ -8,11 +8,11 @@ import {
 import { StyleSheet, View } from "react-native";
 import { Portal } from "react-native-teleport";
 
-import { PARKED_HOST, SLOT_HOST } from "./hostName";
+import { SLOT_HOST } from "./hostName";
 
-const ExpandContext = createContext<() => void>(() => {});
+const HostContext = createContext<(name: string) => void>(() => {});
 
-export const useExpand = () => useContext(ExpandContext);
+export const useSetHostName = () => useContext(HostContext);
 
 export default function HostProvider({ children }: PropsWithChildren) {
   const [hostName, setHostName] = useState(SLOT_HOST);
@@ -24,17 +24,15 @@ export default function HostProvider({ children }: PropsWithChildren) {
     return () => clearTimeout(timer);
   }, [hostName]);
 
-  const expand = () => setHostName(PARKED_HOST);
-
   return (
-    <ExpandContext.Provider value={expand}>
+    <HostContext.Provider value={setHostName}>
       {children}
       <Portal hostName={hostName} style={styles.parked}>
         <View style={redrawNudge % 2 === 0 ? styles.drawn : styles.redrawn}>
           <View style={styles.teleported} testID="repro_teleported" />
         </View>
       </Portal>
-    </ExpandContext.Provider>
+    </HostContext.Provider>
   );
 }
 

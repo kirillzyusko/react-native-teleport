@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Button, StyleSheet, Text, View } from "react-native";
 
-import { useExpand } from "./HostProvider";
+import { useSetHostName } from "./HostProvider";
+import { PARKED_HOST, SLOT_HOST } from "./hostName";
 
 import type { StableHostRemountParamList } from "./navigation";
 import type { NativeStackScreenProps } from "@react-navigation/native-stack";
@@ -14,7 +15,7 @@ const wait = (ms: number) =>
 type Props = NativeStackScreenProps<StableHostRemountParamList, "Landing">;
 
 export default function Controls({ navigation }: Props) {
-  const expand = useExpand();
+  const setHostName = useSetHostName();
   const [running, setRunning] = useState(false);
   const [completed, setCompleted] = useState(false);
 
@@ -23,10 +24,12 @@ export default function Controls({ navigation }: Props) {
     setCompleted(false);
 
     for (let i = 0; i < 15; i++) {
+      // Each new screen must reclaim the same portal before the next pop.
+      setHostName(SLOT_HOST);
       navigation.push("Screen");
       await wait(400);
-      expand();
       navigation.goBack();
+      setHostName(PARKED_HOST);
       await wait(400);
     }
 
