@@ -33,16 +33,20 @@ test.describe("Orientation", () => {
     }
 
     await openExample(app, screen, "fixture", "orientation");
+    const root = screen.getByTestId("app_root");
     const player = screen.getByTestId("orientation_toggle");
     const edge = screen.getByTestId("orientation_right_edge");
-    const portrait = browser ? viewports.portrait : await device.viewport();
-    const landscape = { width: portrait.height, height: portrait.width };
 
     async function expectFullscreen(orientation: keyof typeof viewports) {
-      const size = orientation === "portrait" ? portrait : landscape;
-
       await expect(edge).toBeInViewport();
-      // Android clips accessibility bounds under the status bar.
+      // The Android navigation bar can occupy the right or bottom edge.
+      // Compare with the app window, which also accounts for the status bar.
+      const window = await root.boundingBox();
+
+      if (!window) {
+        throw new Error("The app window is not visible");
+      }
+
       await expect
         .poll(async () => {
           const bounds = await player.boundingBox();
@@ -55,7 +59,11 @@ test.describe("Orientation", () => {
             }
           );
         })
-        .toEqual({ left: 0, width: size.width, bottom: size.height });
+        .toEqual({
+          left: window.x,
+          width: window.width,
+          bottom: window.y + window.height,
+        });
       await expectScreenshot(
         screen,
         orientation === "portrait"

@@ -78,7 +78,7 @@ jobs:
       cancel-in-progress: true
     strategy:
       matrix:
-        devices: [{ api: "37.0", target: google_apis }]
+        devices: [{ api: 31, target: google_apis }]
     needs: build-android
     steps:
       - name: Checkout

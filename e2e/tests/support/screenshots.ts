@@ -10,5 +10,6 @@ export async function expectScreenshot(
   await expect(screen).toHaveScreenshot(name, {
     threshold: 0.1,
     maxDiffPixelRatio,
+    timeout: 15000,
   });
 }

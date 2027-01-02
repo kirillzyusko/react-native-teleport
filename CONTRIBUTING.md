@@ -100,7 +100,7 @@ Our pre-commit hooks verify that the linter and tests pass when committing.
 
 ### End-to-end tests
 
-Install FFmpeg for the Reels frame check. For mobile tests, install the Release build of the example app on an iPhone 16 Pro simulator (iOS 18.5) or a Pixel 2 emulator (Android API 37.0, Google APIs, 1080 × 1920).
+Install FFmpeg for the Reels frame check. For mobile tests, install the Release build of the example app on an iPhone 16 Pro simulator (iOS 18.5) or a Pixel 2 emulator (Android API 31, Google APIs, 1080 × 1920).
 
 ```sh
 yarn e2e run --target ios
