@@ -115,6 +115,7 @@ jobs:
     timeout-minutes: 90
     env:
       E2E_TELEMETRY_DISABLED: "1"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
     concurrency:
       group: ios-e2e-${{ github.ref }}
       cancel-in-progress: true
@@ -145,6 +146,8 @@ jobs:
           fi
       - name: Ensure Coreutils is available
         run: command -v gtimeout >/dev/null || brew install coreutils
+      - name: Ensure FFmpeg is available
+        run: command -v ffmpeg >/dev/null || brew install ffmpeg
       - name: Cache XCTest runner
         uses: actions/cache@v5
         with:
@@ -158,8 +161,11 @@ jobs:
           simulator-version: ${{ env.IOS_VERSION }}
       - name: Install app on simulator
         run: xcrun simctl install "${{ steps.boot.outputs.simulator-id }}" example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app
-      - name: Ensure FFmpeg is available
-        run: command -v ffmpeg >/dev/null || brew install ffmpeg
+      - name: Prepare XCTest runner
+        working-directory: e2e
+        run: |
+          ./node_modules/.bin/agent-device prepare ios-runner --platform ios \
+            --udid "${{ steps.boot.outputs.simulator-id }}" --session e2e-ios-0 --timeout 360000
       - name: Run E2E tests
         env:
           E2E_IOS_DEVICE: ${{ steps.boot.outputs.simulator-id }}
@@ -168,6 +174,9 @@ jobs:
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          path: e2e/.e2e/
+          path: |
+            e2e/.e2e/
+            ~/.agent-device/sessions/e2e-ios-0/runner.log
+            ~/.agent-device/sessions/e2e-ios-0/requests/
           include-hidden-files: true
           name: e2e-report-ios
