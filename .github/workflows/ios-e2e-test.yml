@@ -5,6 +5,8 @@ on:
       - main
     paths:
       - ".github/workflows/ios-e2e-test.yml"
+      - ".github/actions/boot-simulator/**"
+      - ".nvmrc"
       - "package.json"
       - "yarn.lock"
       - ".yarn/patches/**"
@@ -17,6 +19,8 @@ on:
   pull_request:
     paths:
       - ".github/workflows/ios-e2e-test.yml"
+      - ".github/actions/boot-simulator/**"
+      - ".nvmrc"
       - "package.json"
       - "yarn.lock"
       - ".yarn/patches/**"
@@ -27,12 +31,19 @@ on:
       - "src/**"
       - "common/**"
 env:
-  XCODE_VERSION: "16.4"
+  XCODE_VERSION: "27.0"
+  IOS_VERSION: "27.0"
+  IOS_DEVICE: iPhone 17 Pro Max
 
 jobs:
   build-ios:
     name: 🏗️ Build E2E ipa
-    runs-on: macos-15
+    runs-on: xcode-27
+    env:
+      CCACHE_SLOPPINESS: clang_index_store,file_stat_matches,include_file_ctime,include_file_mtime,ivfsoverlay,pch_defines,modules,system_headers,time_macros
+      CCACHE_FILECLONE: "true"
+      CCACHE_DEPEND: "true"
+      CCACHE_INODECACHE: "true"
     defaults:
       run:
         working-directory: example/ios
@@ -41,12 +52,13 @@ jobs:
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
 
+      - name: List installed Xcode versions
+        run: ls -d /Applications/Xcode*.app
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
-
-      - name: List all available simulators
-        run: xcrun simctl list
+      - name: Get Xcode version
+        run: xcodebuild -version
 
       - name: Setup
         uses: ./.github/actions/setup
@@ -57,19 +69,6 @@ jobs:
           max-size: 1.5G
           key: ${{ runner.os }}-ccache-example-ios
           create-symlink: true
-      - name: Setup ccache behavior
-        run: |
-          echo "CCACHE_SLOPPINESS=clang_index_store,file_stat_matches,include_file_ctime,include_file_mtime,ivfsoverlay,pch_defines,modules,system_headers,time_macros" >> $GITHUB_ENV
-          echo "CCACHE_FILECLONE=true" >> $GITHUB_ENV
-          echo "CCACHE_DEPEND=true" >> $GITHUB_ENV
-          echo "CCACHE_INODECACHE=true" >> $GITHUB_ENV
-      - name: Setup Ruby (bundle)
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version: 2.7.6
-          bundler-cache: true
-          working-directory: example/ios
-
       - name: Restore Pods cache
         uses: actions/cache@v4
         with:
@@ -77,9 +76,9 @@ jobs:
             example/ios/Pods
             ~/Library/Caches/CocoaPods
             ~/.cocoapods
-          key: ${{ runner.os }}-pods-${{ hashFiles('**/Podfile.lock') }}
+          key: ${{ runner.os }}-pods-xcode-${{ env.XCODE_VERSION }}-${{ hashFiles('**/Podfile.lock') }}
           restore-keys: |
-            ${{ runner.os }}-pods-
+            ${{ runner.os }}-pods-xcode-${{ env.XCODE_VERSION }}-
       # Restore build outputs before pod install regenerates codegen headers.
       - name: Restore DerivedData cache
         uses: actions/cache@v5
@@ -89,7 +88,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-derived-data
       - name: Install Pods
-        run: export USE_CCACHE=1 && pod install || pod update --repo-update
+        env:
+          USE_CCACHE: "1"
+        run: pod install || pod update --repo-update
       - name: Install xcpretty
         run: gem install xcpretty
       - name: Build App
@@ -100,7 +101,7 @@ jobs:
           -scheme TeleportExample \
           -sdk iphonesimulator \
           -configuration Release \
-          -destination 'platform=iOS Simulator,name=iPhone 16 Pro' \
+          -destination 'generic/platform=iOS Simulator' \
           build \
           CODE_SIGNING_ALLOWED=NO | xcpretty"
       - uses: actions/upload-artifact@v4
@@ -109,60 +110,84 @@ jobs:
           path: example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app/**
 
   e2e-test:
-    name: ⚙️ Automated test cases (iOS-${{ matrix.devices.ios }})
-    runs-on: macos-${{ matrix.devices.macos }}
+    name: ⚙️ Automated test cases (iOS 27.0)
+    runs-on: xcode-27
     timeout-minutes: 90
+    env:
+      E2E_TELEMETRY_DISABLED: "1"
+      HOMEBREW_NO_AUTO_UPDATE: "1"
     concurrency:
-      group: ios-e2e-${{ matrix.devices.ios }}-${{ github.ref }}
+      group: ios-e2e-${{ github.ref }}
       cancel-in-progress: true
-    strategy:
-      matrix:
-        devices: [{ ios: 18, macos: 15 }]
     needs: build-ios
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Setup
+        uses: ./.github/actions/setup
       - name: Download a single artifact
         uses: actions/download-artifact@v4
         with:
           name: ios-e2e-ipa
           path: example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app/
+      - name: List installed Xcode versions
+        run: ls -d /Applications/Xcode*.app
       - uses: maxim-lobanov/setup-xcode@v1
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
-      - name: Install app on simulator
+      - name: Get Xcode version
+        run: xcodebuild -version
+      - name: Prepare simulator
         run: |
-          UDID=$(xcrun simctl list devices | grep "iPhone 16 Pro (" | grep -oE "[0-9A-F-]{36}" | head -n 1)
-          open -a Simulator --args -CurrentDeviceUDID $UDID
-          xcrun simctl bootstatus "$UDID"
-          osascript -e 'tell application "Simulator" to activate'
-          xcrun simctl install "$UDID" example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app
-      - name: Install Maestro CLI
-        run: |
-          export MAESTRO_VERSION=2.10.0
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
-      - name: Log Maestro version
-        run: maestro --version
+          runtime="com.apple.CoreSimulator.SimRuntime.iOS-${IOS_VERSION//./-}"
+          # https://github.com/actions/runner-images/pull/15580
+          # Refresh the runtime only if CoreSimulator fell back to a disk image.
+          fallback=$(xcrun simctl runtime list -j | jq -r --arg runtime "$runtime" '
+            .[] | select(.runtimeIdentifier == $runtime and (.kind | contains("Cryptex"))
+              and (.mountPath | startswith("/Library/Developer/CoreSimulator/Volumes/"))) | .identifier')
+          if [ -n "$fallback" ]; then
+            sudo env DEVELOPER_DIR=/Applications/Xcode_27.3.app/Contents/Developer xcodebuild -runFirstLaunch
+            xcrun simctl runtime delete "$fallback"
+            xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION"
+          fi
+          xcrun simctl list runtimes available
+          if ! xcrun simctl list devices "iOS $IOS_VERSION" available | grep -F "$IOS_DEVICE ("; then
+            xcrun simctl create "$IOS_DEVICE" "$IOS_DEVICE" "$runtime"
+          fi
+      - name: Ensure Coreutils is available
+        run: command -v gtimeout >/dev/null || brew install coreutils
       - name: Ensure FFmpeg is available
         run: command -v ffmpeg >/dev/null || brew install ffmpeg
-      - name: Prepare snapshot engine
-        run: cd e2e && npm install
-      - name: Run E2E tests
+      - name: Cache XCTest runner
+        uses: actions/cache@v5
+        with:
+          path: ~/.agent-device/apple-runner/derived
+          key: ${{ runner.os }}-${{ runner.arch }}-agent-device-${{ env.XCODE_VERSION }}-${{ hashFiles('e2e/node_modules/agent-device/**') }}
+      - name: Boot simulator
+        id: boot
+        uses: ./.github/actions/boot-simulator
+        with:
+          simulator-name: ${{ env.IOS_DEVICE }}
+          simulator-version: ${{ env.IOS_VERSION }}
+      - name: Install app on simulator
+        run: xcrun simctl install "${{ steps.boot.outputs.simulator-id }}" example/ios/build/Build/Products/Release-iphonesimulator/TeleportExample.app
+      - name: Prepare XCTest runner
+        working-directory: e2e
         run: |
-          node e2e/snapshot-engine.js &
-          SERVER_PID=$!
-          export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
-          maestro --platform ios test -e DEVICE="iPhone 16 Pro" e2e/flows/* --format html ./e2e/reports/debug --debug-output ./e2e/reports/debug --flatten-debug-output
-          kill $SERVER_PID
-      - name: Check glitches/flickering
-        run: node e2e/scripts/check-glitches.mjs e2e/reports/debug
+          ./node_modules/.bin/agent-device prepare ios-runner --platform ios \
+            --udid "${{ steps.boot.outputs.simulator-id }}" --session e2e-ios-0 --timeout 360000
+      - name: Run E2E tests
+        env:
+          E2E_IOS_DEVICE: ${{ steps.boot.outputs.simulator-id }}
+        run: yarn e2e run --target ios
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
           path: |
-            ./e2e/reports
-            ./e2e/videos
+            e2e/.e2e/
+            ~/.agent-device/sessions/e2e-ios-0/runner.log
+            ~/.agent-device/sessions/e2e-ios-0/requests/
+          include-hidden-files: true
           name: e2e-report-ios

@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/android-e2e-test.yml"
+      - ".nvmrc"
       - "package.json"
       - "yarn.lock"
       - ".yarn/patches/**"
@@ -16,6 +17,7 @@ on:
       - main
     paths:
       - ".github/workflows/android-e2e-test.yml"
+      - ".nvmrc"
       - "package.json"
       - "yarn.lock"
       - ".yarn/patches/**"
@@ -56,10 +58,9 @@ jobs:
           key: ${{ runner.os }}-gradle-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
           restore-keys: |
             ${{ runner.os }}-gradle-
-      - name: Set app active arch
-        run: sed -i.bak 's/reactNativeArchitectures=.*/reactNativeArchitectures=x86_64/' example/android/gradle.properties
-      - name: Run Gradle Build for example/android/
-        run: cd example/android && ./gradlew assembleRelease --build-cache && cd ../..
+      - name: Build release APK
+        working-directory: example/android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 --build-cache
       - name: Upload artifact
         uses: actions/upload-artifact@v4
         with:
@@ -71,7 +72,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 60
     env:
-      WORKING_DIRECTORY: example
+      E2E_TELEMETRY_DISABLED: "1"
     concurrency:
       group: android-e2e-${{ matrix.devices.api }}-${{ github.ref }}
       cancel-in-progress: true
@@ -91,21 +92,13 @@ jobs:
           tool-cache: true
           # preserve Android
           android: false
+      - name: Setup
+        uses: ./.github/actions/setup
       - name: Download a single artifact
         uses: actions/download-artifact@v4
         with:
           name: android-e2e-apk
           path: example/android/app/build/outputs/apk/
-      - name: Install Maestro
-        run: |
-          export MAESTRO_VERSION=2.10.0
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
-          export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
-      - name: Log Maestro version
-        run: maestro --version
-      - name: Keep Maestro instrumentation in the foreground
-        run: python3 e2e/scripts/patch-maestro-instrumentation.py "$HOME/.maestro/lib/maestro-client.jar"
       - name: Ensure FFmpeg is available
         run: command -v ffmpeg >/dev/null || (sudo apt-get update && sudo apt-get install -y ffmpeg)
       - name: Enable KVM group perms
@@ -113,22 +106,6 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
-      - name: AVD cache
-        uses: actions/cache@v4
-        id: avd-cache
-        with:
-          path: |
-            ~/.android/avd/*
-            ~/.android/adb*
-          key: avd-${{ matrix.devices.api }}-${{ matrix.devices.target }}
-      - name: Prepare snapshot engine
-        run: cd e2e && npm install
-
-      - name: Start snapshot engine (background)
-        shell: bash
-        run: |
-          node e2e/snapshot-engine.js > server.log 2>&1 &
-          echo $! > server.pid
       - name: Run emulator and tests
         uses: reactivecircus/android-emulator-runner@v2.33.0
         with:
@@ -138,34 +115,18 @@ jobs:
           profile: pixel_2
           ram-size: "4096M"
           disk-size: "10G"
-          disable-animations: true
-          force-avd-creation: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # The host must move while the native stack transition is active.
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none -no-snapshot
           avd-name: e2e_emulator_${{ matrix.devices.api }}
           arch: x86_64
           script: |
-            adb install -r -d -t example/android/app/build/outputs/apk/release/app-release.apk
-            maestro --platform android test -e DEVICE="e2e_emulator_31" e2e/flows/* --format html ./e2e/reports/debug --debug-output ./e2e/reports/debug --flatten-debug-output
-      - name: Show snapshot engine logs
-        if: always()
-        run: |
-          echo "===== FULL server.log ====="
-          cat server.log || true
-      - name: Check glitches/flickering
-        run: node e2e/scripts/check-glitches.mjs e2e/reports/debug
-      - name: Kill snapshot engine
-        if: always()
-        shell: bash
-        run: |
-          if [ -f server.pid ]; then
-            kill $(cat server.pid) || true
-            rm -f server.pid
-          fi
+            adb -s "$ANDROID_SERIAL" install -r -d -t example/android/app/build/outputs/apk/release/app-release.apk
+            yarn e2e run --target android || { adb -s "$ANDROID_SERIAL" logcat -b crash -d; exit 1; }
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          path: |
-            ./e2e/reports
-            ./e2e/videos
+          path: e2e/.e2e/
+          include-hidden-files: true
           name: e2e-report-android

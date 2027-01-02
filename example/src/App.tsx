@@ -14,7 +14,7 @@ import PreloadedEditor from "./screens/RichTextEditor/PreloadedEditor";
 export default function App() {
   return (
     <SafeAreaProvider initialMetrics={initialWindowMetrics}>
-      <GestureHandlerRootView style={styles.container}>
+      <GestureHandlerRootView style={styles.container} testID="app_root">
         <GorhomPortalProvider>
           <PortalProvider>
             <NavigationContainer>

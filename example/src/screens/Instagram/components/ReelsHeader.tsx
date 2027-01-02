@@ -21,7 +21,7 @@ import { useTransition } from "../hooks/useTransition";
 function ReelsHeader() {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation();
-  const { goToFeed, progress, y } = useTransition();
+  const { destination, goToFeed, progress, y } = useTransition();
 
   const onGoBack = useCallback(() => {
     goToFeed(navigation.goBack);
@@ -63,7 +63,12 @@ function ReelsHeader() {
         ]}
       >
         <View style={styles.header}>
-          <Text style={styles.title}>Reels</Text>
+          <Text
+            style={styles.title}
+            testID={destination === "reels" ? "reels_ready" : undefined}
+          >
+            Reels
+          </Text>
           <TouchableOpacity
             accessibilityLabel="Examples, back"
             testID="go_back"

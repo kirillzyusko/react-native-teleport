@@ -76,7 +76,8 @@ const Examples = ({ examples }: ExamplesProps) => {
   const navigation = useNavigation<Navigation>();
   const onExamplePress = useCallback(
     (info: ExampleScreen) =>
-      navigation.navigate(StackNames.EXAMPLES_STACK, info),
+      // React Navigation consumes nested screen params once per object.
+      navigation.navigate(StackNames.EXAMPLES_STACK, { ...info }),
     [navigation],
   );
 

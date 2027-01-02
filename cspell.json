@@ -103,7 +103,14 @@
     "moderntracing",
     "Subviews",
     "swmansion",
-    "rnscreens"
+    "rnscreens",
+    "UDID",
+    "dumpsys",
+    "viewports",
+    "nvmrc",
+    "xcrun",
+    "simctl",
+    "bootstatus"
   ],
   "ignorePaths": [
     "node_modules",

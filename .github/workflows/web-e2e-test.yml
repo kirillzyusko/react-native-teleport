@@ -3,6 +3,7 @@ on:
   pull_request:
     paths:
       - ".github/workflows/web-e2e-test.yml"
+      - ".nvmrc"
       - "package.json"
       - "yarn.lock"
       - ".yarn/patches/**"
@@ -14,6 +15,7 @@ on:
       - main
     paths:
       - ".github/workflows/web-e2e-test.yml"
+      - ".nvmrc"
       - "package.json"
       - "yarn.lock"
       - ".yarn/patches/**"
@@ -22,12 +24,12 @@ on:
       - "src/**"
 
 jobs:
-  build-web:
-    name: 🏗️ Build web
-    defaults:
-      run:
-        working-directory: example
-    runs-on: macos-15
+  test-web:
+    name: ⚙️ Automated test cases
+    runs-on: macos-26
+    timeout-minutes: 60
+    env:
+      E2E_TELEMETRY_DISABLED: "1"
     steps:
       - name: Checkout
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -38,72 +40,21 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build web
-        run: yarn build:web
+        run: yarn example build:web
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: web-e2e-app
-          path: example/dist/**
+      - name: Install Chromium
+        run: yarn workspace react-native-teleport-e2e e2e-web install chromium
 
-  test-web:
-    name: ⚙️ Automated test cases
-    runs-on: macos-15
-    timeout-minutes: 60
-    needs: build-web
-    steps:
-      - name: Checkout
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
-        with:
-          ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - name: Download a single artifact
-        uses: actions/download-artifact@v4
-        with:
-          name: web-e2e-app
-          path: example/dist/
-      - name: Start static server
-        run: |
-          cd example
-          npx http-server dist -p 8080 --silent --gzip --brotli --hostname 127.0.0.1 >/dev/null 2>&1 &
-          echo $! > .server-pid
-      - name: Install Maestro
-        run: |
-          export MAESTRO_VERSION=2.10.0
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> $GITHUB_PATH
-          export MAESTRO_DRIVER_STARTUP_TIMEOUT=600000
-      - name: Log Maestro version
-        run: maestro --version
-      - name: Specify web env
-        run: |
-          find e2e/flows -name "*.yml" -exec sh -c '
-            for file; do
-              printf "url: http://localhost:8080\n" | cat - "$file" > temp && mv temp "$file"
-            done
-          ' sh {} +
-        shell: bash
-      - name: Prepare snapshot engine
-        run: cd e2e && npm install
       - name: Ensure FFmpeg is available
         run: command -v ffmpeg >/dev/null || brew install ffmpeg
-      - name: Run tests
-        run: |
-          node e2e/snapshot-engine.js &
-          SERVER_PID=$!
-          export MAESTRO_CLI_NO_ANALYTICS="true"
-          export MAESTRO_CHROME_FLAGS="--no-sandbox --user-data-dir=/tmp/chrome-profile-$GITHUB_RUN_ID"
-          maestro --platform web test -e DEVICE="Chrome" --headless e2e/flows/* --format html ./e2e/reports/debug --debug-output ./e2e/reports/debug --flatten-debug-output
-          kill $SERVER_PID
-      - name: Check glitches/flickering
-        run: node e2e/scripts/check-glitches.mjs e2e/reports/debug --allow-empty
-      - name: Stop server
-        if: always()
-        run: |
-          kill $(cat .server-pid) || true
+
+      - name: Run E2E tests
+        run: yarn e2e run --target web --headed --workers 2
+
       - name: Upload test report
         if: failure()
         uses: actions/upload-artifact@v4
         with:
-          path: |
-            ./e2e/reports
-            ./e2e/videos
+          path: e2e/.e2e/
+          include-hidden-files: true
           name: e2e-report-web

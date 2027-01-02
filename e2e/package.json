@@ -1,26 +1,15 @@
 {
-  "name": "e2e",
-  "version": "1.0.0",
-  "description": "e2e tests for react-native-teleport package",
-  "main": "compare-screenshots.js",
+  "name": "react-native-teleport-e2e",
+  "private": true,
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "e2e run --headed"
   },
-  "dependencies": {
-    "pngjs": "7.0.0",
-    "pixelmatch": "7.1.0"
-  },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/kirillzyusko/react-native-teleport.git"
-  },
-  "keywords": [
-    "e2e"
-  ],
-  "author": "Kiryl Ziusko",
-  "license": "MIT",
-  "bugs": {
-    "url": "https://github.com/kirillzyusko/react-native-teleport/issues"
-  },
-  "homepage": "https://github.com/kirillzyusko/react-native-teleport#readme"
+  "devDependencies": {
+    "@e2e-dev/core": "0.26.1",
+    "@e2e-dev/html-reporter": "0.0.4",
+    "@e2e-dev/mobile": "0.13.1",
+    "@e2e-dev/web": "0.17.2",
+    "e2e": "0.26.1",
+    "http-server": "14.1.1"
+  }
 }

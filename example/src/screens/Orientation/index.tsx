@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Dimensions, Pressable, StyleSheet, Text, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Portal } from "react-native-teleport";
 
 function Player() {
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const { top } = useSafeAreaInsets();
 
   const player = (
     <Pressable
@@ -15,7 +17,10 @@ function Player() {
       <Text style={styles.subtitle}>
         {isFullscreen ? "Fullscreen" : "Tap to enter fullscreen"}
       </Text>
-      <Text style={styles.rightEdge} testID="orientation_right_edge">
+      <Text
+        style={[styles.rightEdge, isFullscreen && { top: top + 8 }]}
+        testID="orientation_right_edge"
+      >
         RIGHT EDGE
       </Text>
     </Pressable>
@@ -32,11 +37,11 @@ export default function Orientation() {
   // Keep these dimensions outside Player so toggling fullscreen does not read
   // them again. This matches the issue https://github.com/kirillzyusko/react-native-teleport/issues/156 repro.
   const { height, width } = Dimensions.get("screen");
-  const containerStyle = { height: height * 0.8, width, padding: 12 };
+  const containerStyle = { height: height * 0.8, width };
 
   return (
     <View style={styles.screen}>
-      <View style={containerStyle}>
+      <View style={[styles.container, containerStyle]}>
         <Player />
       </View>
     </View>
@@ -44,6 +49,7 @@ export default function Orientation() {
 }
 
 const styles = StyleSheet.create({
+  container: { maxHeight: "100%", padding: 12 },
   player: {
     alignItems: "center",
     backgroundColor: "#2563eb",
@@ -53,7 +59,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: "100%",
   },
-  portal: { flex: 1 },
+  portal: { flex: 1, height: "100%" },
   rightEdge: {
     color: "#fff",
     fontSize: 10,
