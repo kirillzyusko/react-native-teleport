@@ -137,7 +137,9 @@ jobs:
       - name: Install iOS simulator runtime
         run: |
           if ! xcrun simctl list runtimes available | grep -F "iOS $IOS_VERSION ("; then
-            xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION"
+            # Register the disk image directly to keep the runtime mounted during the tests.
+            xcodebuild -downloadPlatform iOS -buildVersion "$IOS_VERSION" -exportPath "$RUNNER_TEMP"
+            xcrun simctl runtime add "$RUNNER_TEMP"/*.dmg
           fi
       - name: Cache XCTest runner
         uses: actions/cache@v5
@@ -147,6 +149,7 @@ jobs:
       - name: List available simulators
         run: xcrun simctl list devices available
       - name: Install app on simulator
+        timeout-minutes: 8
         run: |
           UDID=$(xcrun simctl list devices available "iOS $IOS_VERSION" | grep "iPhone 17 Pro (" | grep -oE "[0-9A-F-]{36}" | head -n 1)
           xcrun simctl bootstatus "$UDID" -b
