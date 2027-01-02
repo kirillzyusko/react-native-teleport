@@ -36,6 +36,8 @@ test.describe("Instagram Reels", () => {
       });
     }, postId);
 
+    // Capture the rendered feed before starting the screencast.
+    await app.screenshot("feed-before-reels");
     await app.startRecording({ name: "instagram-reels" });
     await post.tap();
     await expect(reels).toBeVisible({ timeout: 10000 });
