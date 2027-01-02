@@ -26,7 +26,7 @@ on:
 jobs:
   test-web:
     name: ⚙️ Automated test cases
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 60
     env:
       E2E_TELEMETRY_DISABLED: "1"
